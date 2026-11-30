@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import "./App.css";
+import UploadChat from "./UploadChat.jsx";
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -274,7 +275,7 @@ function App() {
             ) : null}
           </section>
         )}
-
+<UploadChat />
         <footer>
           Defence Intelligence & Threat Analysis Platform
           <span>Prototype v0.1.0</span>
