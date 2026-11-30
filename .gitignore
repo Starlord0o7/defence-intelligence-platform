@@ -5,3 +5,10 @@ __pycache__/
 *.py[cod]
 node_modules/
 dist/
+
+# Python test caches
+.pytest_cache/
+
+# Local vector databases
+chroma_db/
+chroma_db_*/

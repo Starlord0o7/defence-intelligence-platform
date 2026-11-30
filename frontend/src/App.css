@@ -499,3 +499,147 @@ footer {
     justify-content: space-between;
   }
 }
+/* Document upload and RAG assistant */
+
+.feature-section {
+  margin-top: 22px;
+}
+
+.upload-form,
+.ask-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.upload-form input {
+  flex: 1;
+  min-width: 220px;
+  padding: 12px;
+  color: #b9c5d8;
+  background: #0b1120;
+  border: 1px solid #303b51;
+  border-radius: 8px;
+}
+
+.upload-form button,
+.ask-form button {
+  padding: 11px 17px;
+  color: white;
+  background: #2563eb;
+  border: 1px solid #3b82f6;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.upload-form button:disabled,
+.ask-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.subheading {
+  margin-top: 25px;
+  font-size: 13px;
+}
+
+.document-list,
+.source-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.document-item,
+.source-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  background: #131c2f;
+  border: 1px solid #29354b;
+  border-radius: 8px;
+}
+
+.document-item > span {
+  color: #91bcff;
+  font-size: 20px;
+}
+
+.document-item strong,
+.source-item strong {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.document-item small,
+.source-item small {
+  display: block;
+  margin-top: 6px;
+  color: #8d9bb2;
+  font-size: 10px;
+}
+
+.ask-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 13px;
+  color: #e7edf7;
+  background: #0b1120;
+  border: 1px solid #303b51;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.ask-form textarea:focus {
+  outline: 1px solid #3b82f6;
+}
+
+.answer-panel {
+  margin-top: 22px;
+  padding: 18px;
+  background: #0b1120;
+  border: 1px solid #344766;
+  border-radius: 10px;
+}
+
+.answer-panel h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.answer-panel > p {
+  color: #c4d1e4;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+.answer-panel .source-list {
+  margin-top: 10px;
+}
+
+.success-message {
+  margin-top: 14px;
+  padding: 12px;
+  color: #75e0b5;
+  background: #16352f;
+  border: 1px solid #285b4d;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .upload-form {
+    flex-direction: column;
+  }
+
+  .upload-form button,
+  .ask-form button {
+    width: 100%;
+  }
+}
