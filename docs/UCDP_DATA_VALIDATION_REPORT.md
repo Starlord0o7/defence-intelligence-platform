@@ -37,9 +37,11 @@ Three independent verification steps were performed:
 
 1. **Direct dataset inspection** — a standalone Python script (`backend/validation_independent_stats.py`) loaded the processed CSV independently of the application code and computed all statistics from scratch using pandas.
 
-2. **API testing** — a second standalone script (`backend/validation_api_tests.py`) called each of the five UCDP endpoints with 30 discrete checks, covering correctness, pagination, all four filter types, combined filters, search, input validation, and edge cases.
+2. **API testing** — a second standalone script (`backend/validation_api_tests.py`) called each of the five UCDP endpoints with **34 discrete `check()` assertions**, covering correctness, pagination, all four filter types (state, category, year, search), combined filters, case-insensitivity, input validation (limit bounds), and edge cases (year out of range, non-matching state). Every check uses the `check()` function which records a PASS/FAIL result; the final line prints `=== 34/34 checks passed ===`.
 
 3. **Browser dashboard testing** — a Puppeteer script (`frontend/dashboard_test.mjs`) launched the React frontend in a headless Edge browser, exercised the interactive map, all filter controls, the search box, and confirmed chart and table rendering. Eight screenshots were captured automatically.
+
+   > **Platform note:** `dashboard_test.mjs` currently sets `executablePath` to the Windows Edge path (`C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`). On macOS, replace this with the Chrome path, e.g. `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, or install `puppeteer` (not `puppeteer-core`) to let it manage its own browser automatically.
 
 No core project files were modified during validation (`main.py`, `ucdp_service.py`, `ucdp_routes.py`, `ucdp_processor.py`, RAG services).
 
@@ -142,7 +144,9 @@ Peak year: **2000** with 1,535 events. Lowest year: **1989** with 119 events (pa
 
 ## 5. API Testing Results
 
-The backend was started locally (`uvicorn main:app --port 8000`). All five UCDP endpoints were tested. **30/30 checks passed.**
+The backend was started locally (`uvicorn main:app --port 8000`). All five UCDP endpoints were tested. **34/34 checks passed.**
+
+> All checks use the `check()` assertion function in `backend/validation_api_tests.py`, which records a named PASS/FAIL result. The final script output is `=== 34/34 checks passed ===`. The 4 additional checks added in the updated script (combined filter, two search queries, year-out-of-range) were previously `print()`-only observations; they are now full assertions.
 
 ### 5.1 `/ucdp/summary`
 
@@ -201,15 +205,15 @@ The backend was started locally (`uvicorn main:app --port 8000`). All five UCDP 
 | Category filter — One-sided violence: 4,929 | ✅ |
 | Category filter is case-insensitive | ✅ |
 | Year filter — 2000: 1,535 | ✅ |
-| Combined filter (Assam + State-based + 2000): 55 | ✅ |
-| Search "naxal": 9 results | ✅ |
-| Search "MUMBAI" (case-insensitive): 27 results | ✅ |
-| Year 1800 (no data): HTTP 200, total = 0 | ✅ |
+| Combined filter (Assam + State-based conflict + 2000): 55 | ✅ (asserted) |
+| Search "naxal": 9 results | ✅ (asserted) |
+| Search "MUMBAI" (case-insensitive): 27 results | ✅ (asserted) |
+| Year 1800 (out of range): HTTP 200, total = 0 | ✅ (asserted) |
 | `limit=0` rejected with HTTP 422 | ✅ |
 | `limit=501` rejected with HTTP 422 | ✅ |
 | Non-matching state returns HTTP 200, total = 0 | ✅ |
 
-**Summary: 30/30 API checks passed. No errors or discrepancies.**
+**Summary: 34/34 API checks passed. No errors or discrepancies.**
 
 ---
 

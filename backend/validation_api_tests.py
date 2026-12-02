@@ -110,17 +110,22 @@ check("events year filter (2000) totals 1535",
 r6 = requests.get(f"{BASE}/ucdp/events",
                   params={"state": "Assam", "category": "State-based conflict", "year": 2000, "limit": 500},
                   timeout=120)
-print("combined Assam+State-based+2000 total:", r6.json()["total"])
+check("events combined filter (Assam + State-based conflict + 2000) totals 55",
+      r6.json()["total"] == 55, f"got {r6.json()['total']}")
 
 # search
 r7 = requests.get(f"{BASE}/ucdp/events", params={"search": "naxal", "limit": 500}, timeout=120)
-print("search 'naxal' total:", r7.json()["total"])
+check("events search 'naxal' totals 9",
+      r7.json()["total"] == 9, f"got {r7.json()['total']}")
 r7b = requests.get(f"{BASE}/ucdp/events", params={"search": "MUMBAI", "limit": 500}, timeout=120)
-print("search 'MUMBAI' (case-insensitive) total:", r7b.json()["total"])
+check("events search 'MUMBAI' case-insensitive totals 27",
+      r7b.json()["total"] == 27, f"got {r7b.json()['total']}")
 
 # invalid year / limit validation
 r8 = requests.get(f"{BASE}/ucdp/events", params={"year": 1800}, timeout=60)
-print("year 1800 (no records):", r8.status_code, r8.json()["total"])
+check("events year 1800 (out of range) returns HTTP 200 with total 0",
+      r8.status_code == 200 and r8.json()["total"] == 0,
+      f"status={r8.status_code}, total={r8.json().get('total')}")
 r9 = requests.get(f"{BASE}/ucdp/events", params={"limit": 0}, timeout=60)
 check("events limit=0 rejected (422)", r9.status_code == 422, f"status={r9.status_code}")
 r10 = requests.get(f"{BASE}/ucdp/events", params={"limit": 501}, timeout=60)
