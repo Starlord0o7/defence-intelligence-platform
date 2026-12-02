@@ -60,9 +60,11 @@ def process_document(
     chunks = []
     for page in pages:
         for text in chunk_text(page["text"], chunk_size, overlap):
+            chunk_entities = extract_entities(text)
             risk = score_text(text)
             chunks.append({
                 "text": text,
+                "locations": chunk_entities["locations"],
                 "filename": name,
                 "page": page["page"],
                 "chunk_index": len(chunks),
@@ -102,17 +104,24 @@ def process_document(
 def to_vector_store_records(result: dict, document_id: str) -> dict:
     """Convert process_document() output to ChromaDB-ready lists.
 
-    ids use the same '<document_id>_chunk_<n>' scheme as vector_store.py.
-    Metadata is flat and never None (ChromaDB rejects None), and preserves
-    source, page, title, and category so rag_service.py can provide full citations.
+    Each chunk stores its own locations. Document-wide locations are
+    preserved separately in document_locations.
     """
     ids, documents, metadatas = [], [], []
-    locations_str = ", ".join(result.get("entities", {}).get("locations", []))
-    units_str = ", ".join(result.get("entities", {}).get("military_units", []))
+
+    document_locations_str = ", ".join(
+        result.get("entities", {}).get("locations", [])
+    )
+    units_str = ", ".join(
+        result.get("entities", {}).get("military_units", [])
+    )
 
     for c in result["chunks"]:
         ids.append(f"{document_id}_chunk_{c['chunk_index']}")
         documents.append(c["text"])
+
+        chunk_locations_str = ", ".join(c.get("locations", []))
+
         metadatas.append({
             "document_id": document_id,
             "filename": c["filename"],
@@ -124,7 +133,9 @@ def to_vector_store_records(result: dict, document_id: str) -> dict:
             "category": c["category"],
             "risk_score": c["risk_score"],
             "priority": c["priority"],
-            "locations": locations_str,
+            "locations": chunk_locations_str,
+            "document_locations": document_locations_str,
             "military_units": units_str,
         })
+
     return {"ids": ids, "documents": documents, "metadatas": metadatas}

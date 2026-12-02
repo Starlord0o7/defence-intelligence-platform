@@ -10,9 +10,10 @@ from embedding_service import generate_embedding
 # Local vector database
 DB_PATH = Path(__file__).parent / "chroma_db_local"
 
-# Initial cosine-distance threshold.
+# Cosine distance threshold.
 # Lower distance means greater similarity.
 SIMILARITY_DISTANCE_THRESHOLD = 0.65
+RELATIVE_DISTANCE_MARGIN = 0.10
 
 _client = None
 _collection = None
@@ -110,14 +111,32 @@ def add_processed_chunks(
     return len(records["ids"])
 
 
+def _normalize_chunk_text(text: str) -> str:
+    """
+    Normalize whitespace for exact-content duplicate detection.
+
+    Does not remove words, change case, or perform fuzzy matching.
+    """
+    return " ".join(text.split())
+
+
 def search_similar(
     query: str,
     n_results: int = 3
 ) -> list[dict]:
-    """Retrieve relevant chunks using cosine distance filtering."""
+    """
+    Retrieve relevant chunks using cosine distance filtering.
+
+    Retrieves extra candidates so duplicate chunks do not occupy
+    all available result positions. Original database records
+    remain unchanged.
+    """
 
     if not query or not query.strip():
         raise ValueError("Search query cannot be empty.")
+
+    if n_results < 1:
+        raise ValueError("n_results must be at least 1.")
 
     collection = _get_collection()
     total_documents = collection.count()
@@ -130,29 +149,68 @@ def search_similar(
         "RETRIEVAL_QUERY"
     )
 
+    # Retrieve additional candidates to allow deduplication.
+    candidate_count = min(
+        total_documents,
+        max(n_results * 5, n_results)
+    )
+
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=min(n_results, total_documents),
-        include=["documents", "metadatas", "distances"]
+        n_results=candidate_count,
+        include=[
+            "documents",
+            "metadatas",
+            "distances"
+        ]
+    )
+
+    # Stop if ChromaDB returned no search results.
+    if not results["ids"] or not results["ids"][0]:
+        return []
+
+    # Calculate a relative distance cutoff based on the best match.
+    best_distance = results["distances"][0][0]
+
+    relative_cutoff = min(
+        SIMILARITY_DISTANCE_THRESHOLD,
+        best_distance + RELATIVE_DISTANCE_MARGIN
     )
 
     matches = []
+    seen_content = set()
 
     for index in range(len(results["ids"][0])):
+
+        text = results["documents"][0][index]
+        metadata = results["metadatas"][0][index]
         distance = results["distances"][0][index]
 
-        # Exclude results that are too distant from the query.
-        if distance > SIMILARITY_DISTANCE_THRESHOLD:
+        # Exclude chunks that are too far from the best match.
+        if distance > relative_cutoff:
             continue
 
+        # Detect identical content, ignoring whitespace differences.
+        normalized_text = _normalize_chunk_text(text)
+
+        if not normalized_text:
+            continue
+
+        if normalized_text in seen_content:
+            continue
+
+        seen_content.add(normalized_text)
+
         matches.append({
-            "text": results["documents"][0][index],
-            "metadata": results["metadatas"][0][index],
+            "text": text,
+            "metadata": metadata,
             "distance": distance
         })
 
-    return matches
+        if len(matches) >= n_results:
+            break
 
+    return matches
 
 def list_documents() -> list[dict]:
     """List uploaded documents and their chunk counts."""

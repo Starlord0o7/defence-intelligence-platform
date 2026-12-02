@@ -1,5 +1,5 @@
 import uuid
-
+from ucdp_routes import router as ucdp_router
 from pathlib import Path
 from fastapi import UploadFile, File
 from document_processor import extract_text, split_into_chunks
@@ -17,7 +17,7 @@ app = FastAPI(
     title="Defence Intelligence & Threat Analysis Platform",
     version="0.1.0"
 )
-
+app.include_router(ucdp_router)
 # Allow the React frontend to communicate with the backend
 app.add_middleware(
     CORSMiddleware,

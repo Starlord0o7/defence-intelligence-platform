@@ -12,3 +12,6 @@ dist/
 # Local vector databases
 chroma_db/
 chroma_db_*/
+
+# Raw UCDP source datasets (download separately)
+backend/datasets/raw/

@@ -14,6 +14,7 @@ _LOCATION_PATTERNS = [
     re.compile(r"\b(?:LOC|LAC|IB|Pangong|Ladakh|Siachen|Kashmir|Arunachal|Doklam|Demo\s+Region\s+[A-Z])\b", re.IGNORECASE),
     re.compile(r"\b\d{1,2}(?:\.\d+)?°?\s*[NS],?\s*\d{1,3}(?:\.\d+)?°?\s*[EW]\b"),  # Coordinates
     re.compile(r"\b(?:Northern|Southern|Eastern|Western|Central)\s+(?:Border|Sector|Command|Frontier)\b", re.IGNORECASE),
+    re.compile(r"\b(?:Northern|Southern|Eastern|Western|Central)\s+(?:Mountain\s+Passes|Mountain\s+Pass|Passes|Valley)\b", re.IGNORECASE),
 ]
 
 # Military formations, battalions, and commands
