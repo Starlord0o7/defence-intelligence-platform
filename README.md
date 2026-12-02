@@ -1,134 +1,143 @@
-# Defence Intelligence & Threat Analysis Platform
+# AI-Powered Defence Intelligence & Threat Analysis Platform
 
-## Overview
-
-A web-based academic project for viewing, searching, and analysing sample intelligence reports. The platform displays report priority, risk scores, matched keywords, and explanations of the analysis.
-
-The current analysis engine uses predefined keyword-based rules for demonstration purposes.
+A student major project developed using React, FastAPI, local AI models, document-based Retrieval-Augmented Generation (RAG), and historical conflict-event data.
 
 ## Features
 
-- Dashboard for viewing intelligence reports
-- Search and filter reports
-- Rule-based report analysis
-- Risk scores from 0 to 100
-- Priority classification: High, Medium, and Low
-- Matched keywords and reasoning
-- FastAPI backend with automated tests
+- Dashboard with project overview and demonstration reports.
+- Historical UCDP India conflict-event analytics.
+- Interactive map, filters, charts, and event tables.
+- PDF and TXT document upload and processing.
+- Local RAG assistant with document-based answers and source references.
+- Local language-model inference using Ollama and Gemma.
+- Backend analytics and report analysis endpoints.
 
 ## Technology Stack
 
-- **Frontend:** React, Vite, JavaScript, CSS
-- **Backend:** Python, FastAPI
-- **Testing:** Pytest
+### Backend
+- Python
+- FastAPI
+- ChromaDB
+- Sentence Transformers (`all-MiniLM-L6-v2`)
+- Ollama (`gemma3:1b`)
+- PyMuPDF
+
+### Frontend
+- React
+- Vite
+- Leaflet
+- React Leaflet
 
 ## Project Structure
 
-```text
-defence-intelligence-platform/
-├── frontend/
-│   └── src/
-│       ├── App.jsx
-│       └── App.css
-└── backend/
-    ├── main.py
-    ├── analysis.py
-    ├── data_store.py
-    ├── data/
-    │   └── reports.json
-    ├── tests/
-    │   └── test_analysis.py
-    └── requirements.txt
-```
+    defence-intelligence-platform/
+    ├── backend/
+    │   ├── data_processing/
+    │   ├── datasets/
+    │   │   ├── processed/
+    │   │   └── raw/
+    │   ├── tests/
+    │   ├── main.py
+    │   ├── rag_service.py
+    │   ├── embedding_service.py
+    │   ├── vector_store.py
+    │   ├── gemini_service.py
+    │   ├── ucdp_service.py
+    │   ├── ucdp_routes.py
+    │   └── requirements.txt
+    └── frontend/
+        ├── src/
+        ├── package.json
+        └── vite.config.js
 
-## Installation
+## Local Setup
 
-### Prerequisites
+### 1. Prerequisites
 
-Install Node.js with npm and Python 3.
+Install Python, Node.js, npm, and Ollama.
 
-### 1. Clone the Repository
+Pull the local language model:
 
-```bash
-git clone https://github.com/Starlord0o7/defence-intelligence-platform.git
-cd defence-intelligence-platform
-```
+    ollama pull gemma3:1b
 
-### 2. Set Up the Backend
+Keep Ollama running while using the RAG assistant.
 
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+### 2. Backend
 
-### 3. Run the Backend
+Open a terminal:
 
-From the `backend` directory, run:
+    cd backend
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    uvicorn main:app --reload
 
-```bash
-uvicorn main:app --reload --port 8000
-```
+Backend API:
 
-- **Health check:** http://127.0.0.1:8000/health
-- **Interactive API documentation:** http://127.0.0.1:8000/docs
+    http://127.0.0.1:8000
 
-### 4. Run the Frontend
+Interactive API documentation:
 
-Open a second Terminal window:
+    http://127.0.0.1:8000/docs
 
-```bash
-cd ~/defence-intelligence-platform/frontend
-npm install
-npm run dev
-```
+### 3. Frontend
 
-Open the local URL displayed by Vite in the Terminal.
+Open another terminal:
 
-### 5. API Example
+    cd frontend
+    npm install
+    npm run dev
 
-To analyse report ID `1`, run:
+Open the local frontend URL printed by Vite, normally:
 
-```bash
-curl -X POST http://127.0.0.1:8000/analyze/1
-```
+    http://localhost:5173
 
-The API response includes analysis information such as priority, risk score, matched keywords, and reasoning.
+## Main API Endpoints
 
-### 6. Running Tests
+- GET `/health`
+- GET `/reports`
+- GET `/reports/{report_id}`
+- GET `/analytics`
+- POST `/analyze/{report_id}`
+- POST `/documents/upload`
+- GET `/documents`
+- POST `/ask`
+- GET `/ucdp/summary`
+- GET `/ucdp/events`
+- GET `/ucdp/states`
+- GET `/ucdp/years`
+- GET `/ucdp/categories`
 
-```bash
-cd ~/defence-intelligence-platform/backend
-source .venv/bin/activate
-python -m pytest -v
-```
+## UCDP Dataset
 
+The project uses the Uppsala Conflict Data Program (UCDP) Georeferenced Event Dataset, version 26.1, for historical India conflict-event analysis.
 
-## Analysis Method
+Dataset source, attribution, citations, and processing instructions are documented in:
 
-The current demonstration engine uses predefined keyword scores and thresholds:
+`backend/datasets/README.md`
 
-- **High:** score of 60 or above
-- **Medium:** score from 30 to 59
-- **Low:** score below 30
+The raw global dataset is not included in this repository. Download it separately from:
 
-Scores are limited to the range 0–100.
+https://ucdp.uu.se/downloads/
 
-## Limitations
+Processed India-specific files are included under `backend/datasets/processed/`.
 
-- The reports use synthetic demonstration data.
-- The analysis engine is rule-based and is not a trained machine-learning model.
-- The results have not been validated for real-world defence or intelligence decisions.
-- The platform is intended for academic demonstration, not operational decision-making.
+## Important Limitations
 
-## Future Improvements
+- Demonstration reports are synthetic examples, not live intelligence feeds.
+- Report risk labels and demonstration analysis are rule-based and are not validated operational threat assessments.
+- UCDP records are historical recorded conflict events, not current military deployments or real-time threat indicators.
+- Fatality figures are estimates and should be interpreted with the dataset documentation.
+- RAG answers depend on the content and quality of uploaded documents and should be checked against their cited sources.
+- Multi-location retrieval has been tested for weather-report comparisons; broader comparison categories require further validation.
+- Document upload currently supports PDF and TXT files.
+- Local AI generation requires Ollama and the downloaded Gemma model.
+- Map tiles and Google Fonts may require an internet connection.
 
-- Integrate and evaluate a trained machine-learning model
-- Expand the report dataset
-- Add further filtering and visualisation features
-- Improve validation and testing
+## Privacy and Responsible Use
 
-## Author
+This is an academic demonstration platform. Do not upload classified, confidential, or restricted defence information. Use public, synthetic, or otherwise authorised data only.
 
-Developed as an academic project.
+## Academic Project
+
+Developed as a B.Tech Computer Science and Engineering (AI/ML) major project at IILM University, Greater Noida.
